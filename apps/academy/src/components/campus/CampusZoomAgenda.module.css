@@ -203,10 +203,30 @@
   font-size: 1.125rem;
   font-weight: 800;
   color: var(--fm-azul-marino);
-  min-width: 190px;
+  min-width: 175px;
   text-align: center;
   display: inline-block;
   user-select: none;
+}
+
+.todayBtn {
+  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #EA580C;
+  background: #FFF7ED;
+  border: 1.5px solid #FED7AA;
+  border-radius: var(--radius-full, 9999px);
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.todayBtn:hover {
+  background: #FFEDD5;
+  border-color: #FB923C;
+  color: #C2410C;
 }
 
 .addEventBtn {
@@ -292,6 +312,17 @@
   border-color: #FDBA74;
   background: #FFF7ED;
   transform: scale(1.05);
+}
+
+.dayCellToday {
+  border-color: #FB923C;
+  background: #FFF7ED;
+  box-shadow: inset 0 0 0 1px rgba(234, 88, 12, 0.25);
+}
+
+.dayCellToday .dayNum {
+  color: #C2410C;
+  font-weight: 800;
 }
 
 .dayCellSelected {

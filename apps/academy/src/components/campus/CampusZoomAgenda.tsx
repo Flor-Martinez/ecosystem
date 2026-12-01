@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Video,
   Clock,
@@ -38,6 +38,16 @@ const defaultEvents: CalendarEvent[] = [];
 
 const CALENDAR_STORAGE_KEY = 'campus_agenda_events_v3';
 
+function getLocalTodayParts() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth(); // 0-indexed
+  const day = now.getDate();
+  const fm = String(month + 1).padStart(2, '0');
+  const fd = String(day).padStart(2, '0');
+  return { year, month, day, dateStr: `${year}-${fm}-${fd}` };
+}
+
 export interface CalendarPrefillData {
   title?: string;
   company?: string;
@@ -61,18 +71,89 @@ export function CampusZoomAgenda({
   const { user } = useAuth();
   const activeEmail = user?.email || 'santiago.morales@ejemplo.com';
 
+  const [todayStr, setTodayStr] = useState<string>(() => getLocalTodayParts().dateStr);
   const [events, setEvents] = useState<CalendarEvent[]>(defaultEvents);
-  const [selectedDate, setSelectedDate] = useState<string>('2026-09-09');
-  const [currentMonth, setCurrentMonth] = useState({ year: 2026, month: 8 }); // 0-indexed: 8 = Septiembre
+  const [selectedDate, setSelectedDate] = useState<string>(() => getLocalTodayParts().dateStr);
+  const [currentMonth, setCurrentMonth] = useState(() => {
+    const t = getLocalTodayParts();
+    return { year: t.year, month: t.month };
+  });
 
   // Modal New Event
   const [showAddModal, setShowAddModal] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newType, setNewType] = useState<CalendarEvent['type']>('entrevista');
-  const [newDate, setNewDate] = useState('2026-09-09');
+  const [newDate, setNewDate] = useState<string>(() => getLocalTodayParts().dateStr);
   const [newTime, setNewTime] = useState('15:00 hs');
   const [newCompany, setNewCompany] = useState('');
   const [newNotes, setNewNotes] = useState('');
+
+  const todayRef = useRef<string>(todayStr);
+  const selectedDateRef = useRef<string>(selectedDate);
+  selectedDateRef.current = selectedDate;
+
+  // Automatically sync to local today on mount and refresh every day at 00:00 local time
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+    const syncToCurrentDay = () => {
+      const next = getLocalTodayParts();
+      const prevToday = todayRef.current;
+      if (next.dateStr !== prevToday) {
+        todayRef.current = next.dateStr;
+        setTodayStr(next.dateStr);
+        if (selectedDateRef.current === prevToday) {
+          setSelectedDate(next.dateStr);
+          setCurrentMonth({ year: next.year, month: next.month });
+          setNewDate(next.dateStr);
+        }
+      }
+    };
+
+    const scheduleNextMidnight = () => {
+      const now = new Date();
+      const nextMidnight = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        0,
+        0,
+        0,
+        100
+      );
+      const msUntilMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
+      timeoutId = setTimeout(() => {
+        syncToCurrentDay();
+        scheduleNextMidnight();
+      }, msUntilMidnight);
+    };
+
+    syncToCurrentDay();
+    scheduleNextMidnight();
+
+    const handleResume = () => {
+      if (document.visibilityState === 'visible') {
+        syncToCurrentDay();
+      }
+    };
+    document.addEventListener('visibilitychange', handleResume);
+    window.addEventListener('focus', handleResume);
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      document.removeEventListener('visibilitychange', handleResume);
+      window.removeEventListener('focus', handleResume);
+    };
+  }, []);
+
+  const handleGoToToday = () => {
+    const t = getLocalTodayParts();
+    todayRef.current = t.dateStr;
+    setTodayStr(t.dateStr);
+    setSelectedDate(t.dateStr);
+    setCurrentMonth({ year: t.year, month: t.month });
+    setNewDate(t.dateStr);
+  };
 
   // Handle incoming prefill data from Tracker (e.g. "Agendar Entrevista")
   useEffect(() => {
@@ -176,10 +257,10 @@ export function CampusZoomAgenda({
     }
   };
 
-  // Month navigation boundaries:
-  // Starts on join date (Septiembre 2026) and extends up to 1 year ahead (at least Diciembre 2027)
-  const minMonthIndex = 2026 * 12 + 8; // Septiembre 2026 (0-indexed month 8)
-  const maxMonthIndex = 2027 * 12 + 11; // Diciembre 2027
+  // Dynamic month navigation boundaries relative to current year (1 year back, 2 years ahead)
+  const todayYear = parseInt(todayStr.slice(0, 4), 10) || new Date().getFullYear();
+  const minMonthIndex = (todayYear - 1) * 12;
+  const maxMonthIndex = (todayYear + 2) * 12 + 11;
   const currentMonthIndex = currentMonth.year * 12 + currentMonth.month;
 
   const canPrev = currentMonthIndex > minMonthIndex;
@@ -275,9 +356,17 @@ export function CampusZoomAgenda({
                   onClick={handleNextMonth}
                   disabled={!canNext}
                   aria-label="Mes siguiente"
-                  title={canNext ? 'Mes siguiente' : 'Límite de 1 año en adelante'}
+                  title={canNext ? 'Mes siguiente' : 'Límite de navegación'}
                 >
                   <ChevronRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.todayBtn}
+                  onClick={handleGoToToday}
+                  title="Ir a la fecha actual"
+                >
+                  Hoy
                 </button>
               </div>
 
@@ -285,7 +374,7 @@ export function CampusZoomAgenda({
                 type="button"
                 className={styles.addEventBtn}
                 onClick={() => {
-                  setNewDate(selectedDate || '2026-09-09');
+                  setNewDate(selectedDate || todayStr);
                   setShowAddModal(true);
                 }}
               >
@@ -314,13 +403,15 @@ export function CampusZoomAgenda({
                 const hasZoom = dayEvents.some((e) => e.type === 'zoom');
                 const hasInterview = dayEvents.some((e) => e.type === 'entrevista' || e.type === 'prueba' || e.type === 'seguimiento');
                 const isSelected = selectedDate === item.dateStr;
+                const isToday = item.dateStr === todayStr;
 
                 return (
                   <button
                     key={item.dateStr}
                     type="button"
-                    className={`${styles.dayCell} ${isSelected ? styles.dayCellSelected : ''} ${dayEvents.length > 0 ? styles.dayCellHasEvents : ''}`}
+                    className={`${styles.dayCell} ${isToday ? styles.dayCellToday : ''} ${isSelected ? styles.dayCellSelected : ''} ${dayEvents.length > 0 ? styles.dayCellHasEvents : ''}`}
                     onClick={() => setSelectedDate(item.dateStr)}
+                    title={isToday ? 'Hoy' : undefined}
                   >
                     <span className={styles.dayNum}>{item.day}</span>
                     <div className={styles.dayDotsRow}>
