@@ -478,6 +478,7 @@ export function EblVocationalTestView({
   onBackToDashboard,
   onGoToModule,
 }: EblVocationalTestViewProps) {
+  const { user, isSuperAdmin } = useAuth();
   const [step, setStep] = useState<'intro' | 'test' | 'result'>('intro');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, Archetype>>({});
@@ -543,6 +544,7 @@ export function EblVocationalTestView({
   };
 
   const handleSkipToResult = () => {
+    if (!isSuperAdmin) return;
     const mockAnswers: Record<number, Archetype> = {
       0: 'estrategia',
       1: 'estrategia',
@@ -590,7 +592,6 @@ export function EblVocationalTestView({
   const dominantProfile = archetypeProfiles[dominantArchetype];
   const isInsufficientAnswers = answeredCount < 5;
 
-  const { user } = useAuth();
   const recordedRef = useRef(false);
 
   useEffect(() => {
@@ -687,15 +688,17 @@ export function EblVocationalTestView({
               <ArrowRight size={18} />
             </button>
 
-            <button
-              type="button"
-              className={styles.skipDevBtn}
-              onClick={handleSkipToResult}
-              title="Saltear todas las preguntas y ver el diagnóstico directamente"
-            >
-              <Zap size={14} className={styles.zapIcon} />
-              <span>Saltear test (Ver resultado directo)</span>
-            </button>
+            {isSuperAdmin && (
+              <button
+                type="button"
+                className={styles.skipDevBtn}
+                onClick={handleSkipToResult}
+                title="Solo Superadmin: saltear todas las preguntas y ver el diagnóstico directamente"
+              >
+                <Zap size={14} className={styles.zapIcon} />
+                <span>Saltear test (Solo Superadmin)</span>
+              </button>
+            )}
 
             <span className={styles.introNote}>✨ 100% gratuito · Requiere responder al menos 5 preguntas</span>
           </div>
