@@ -3163,7 +3163,9 @@ const expBusquedaLaboralModules: CampusModule[] = [
         type: 'video',
         isExtra: true,
         title: 'Qué es realmente el trabajo remoto y qué tipos existen',
-        duration: '8 min',
+        duration: '4:13 min',
+        videoDuration: '4:13 min',
+        videoUrl: 'https://iframe.mediadelivery.net/embed/815825/9ef80bb8-a15b-45dc-adb1-6d32741c391b?autoplay=false&loop=false&muted=false&preload=true&responsive=true',
         completed: false,
         description: 'Remoto vs. híbrido vs. freelance; contratación local vs. exterior (contractor, EOR y dependencia) y mitos.',
         takeaways: [
@@ -3197,7 +3199,9 @@ const expBusquedaLaboralModules: CampusModule[] = [
         type: 'video',
         isExtra: true,
         title: '¿Qué estudiar para trabajar en remoto?',
-        duration: '9 min',
+        duration: '5:12 min',
+        videoDuration: '5:12 min',
+        videoUrl: 'https://iframe.mediadelivery.net/embed/815825/40d6664e-2b37-43b9-afa7-ed8ee45e5890?autoplay=false&loop=false&muted=false&preload=true&responsive=true',
         completed: false,
         description: 'Áreas con más oferta remota y la fórmula ganadora: tu profesión + habilidad digital + inglés.',
         takeaways: [
@@ -3231,7 +3235,9 @@ const expBusquedaLaboralModules: CampusModule[] = [
         type: 'video',
         isExtra: true,
         title: 'Dónde buscar trabajo remoto',
-        duration: '8 min',
+        duration: '3:57 min',
+        videoDuration: '3:57 min',
+        videoUrl: 'https://iframe.mediadelivery.net/embed/815825/e5b759a5-f760-4b04-9e23-706e177799fe?autoplay=false&loop=false&muted=false&preload=true&responsive=true',
         completed: false,
         description: 'Filtros en LinkedIn, portales internacionales globales, plataformas LATAM y empresas remote-first.',
         takeaways: [
@@ -3265,7 +3271,9 @@ const expBusquedaLaboralModules: CampusModule[] = [
         type: 'video',
         isExtra: true,
         title: 'Prepará tu perfil para el mercado remoto',
-        duration: '9 min',
+        duration: '4:52 min',
+        videoDuration: '4:52 min',
+        videoUrl: 'https://iframe.mediadelivery.net/embed/815825/9851afe3-760a-47c8-b29a-1392c1fdf3ba?autoplay=false&loop=false&muted=false&preload=true&responsive=true',
         completed: false,
         description: 'CV y LinkedIn en inglés, demostración de autonomía, huso horario UTC-3 y setup técnico profesional.',
         takeaways: [

@@ -65,11 +65,22 @@ export function CampusPlayer({
   const { user, isSuperAdmin, openAuthModal } = useAuth();
   const activeEmail = user?.email || '';
 
-  // Access rule: Module 1 is free for everyone; Trial (Acceso Prueba) unlocks Modules 1-4; VIP unlocks all.
-  const maxUnlockedModule = user && membershipTier === 'paid' ? 99 : user && membershipTier === 'trial' ? 4 : 1;
-  const isModuleAllowed = lesson.moduleNumber <= maxUnlockedModule;
+  // Access rule: Module 1 is free; Trial unlocks M1-4; VIP unlocks M1-7 + Extra 1 (M8).
+  // Extra 2 (M9) & Extra 3 (M10) are STRICTLY exclusive to Superadmins!
+  const isSuperAdminOnlyModule = lesson.moduleNumber === 9 || lesson.moduleNumber === 10;
+  const canAccessWipExtras = Boolean(isSuperAdmin && isDevMode);
   const isVipUser = Boolean(user && membershipTier === 'paid');
-  const canAccessVideo = isModuleAllowed || isVipUser;
+  const maxUnlockedModule = canAccessWipExtras
+    ? 99
+    : isVipUser
+    ? 8
+    : user && membershipTier === 'trial'
+    ? 4
+    : 1;
+  const isModuleAllowed = lesson.moduleNumber <= maxUnlockedModule;
+  const canAccessVideo = isSuperAdminOnlyModule
+    ? canAccessWipExtras
+    : (isModuleAllowed || isVipUser);
 
   // Video state & refs
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -495,30 +506,38 @@ export function CampusPlayer({
                   {lesson.isExtra ? `EXTRA 0${lesson.moduleNumber - 7}` : `MÓDULO 0${lesson.moduleNumber}`} · CLASE 0{lesson.lessonNumber}
                 </div>
                 <h2 className={styles.screenLessonTitle}>{lesson.title}</h2>
-                <p className={styles.lockedScreenPrompt}>
-                  Esta clase forma parte del contenido avanzado de la Experiencia Búsqueda Laboral (Módulos 02 al 07 Troncales + 3 Extras). Desbloqueá tu membresía anual para ver todas las clases en video HD, descargar plantillas editables y acceder a consultas privadas.
-                </p>
-                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.5rem' }}>
-                  <a
-                    href="/#planes-suscripcion"
-                    className={styles.loginToWatchBtn}
-                    style={{ textDecoration: 'none' }}
-                  >
-                    <Sparkles size={18} />
-                    <span>Comprar Membresía VIP (Pase Anual)</span>
-                  </a>
-                  {!user && (
-                    <button
-                      type="button"
-                      className={styles.loginToWatchBtn}
-                      style={{ background: '#FFFFFF', color: '#475569', border: '1px solid #CBD5E1' }}
-                      onClick={() => openAuthModal('login')}
-                    >
-                      <User size={18} />
-                      <span>Ya tengo cuenta · Iniciar Sesión</span>
-                    </button>
-                  )}
-                </div>
+                {isSuperAdminOnlyModule ? (
+                  <p className={styles.lockedScreenPrompt}>
+                    Este módulo extra se encuentra actualmente en preparación y todavía no está habilitado para alumnos. Muy pronto estará disponible en el campus.
+                  </p>
+                ) : (
+                  <>
+                    <p className={styles.lockedScreenPrompt}>
+                      Esta clase forma parte del contenido avanzado de la Experiencia Búsqueda Laboral (Módulos 02 al 07 Troncales + Extra 01). Desbloqueá tu membresía anual para ver todas las clases en video HD, descargar plantillas editables y acceder a consultas privadas.
+                    </p>
+                    <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.5rem' }}>
+                      <a
+                        href="/#planes-suscripcion"
+                        className={styles.loginToWatchBtn}
+                        style={{ textDecoration: 'none' }}
+                      >
+                        <Sparkles size={18} />
+                        <span>Comprar Membresía VIP (Pase Anual)</span>
+                      </a>
+                      {!user && (
+                        <button
+                          type="button"
+                          className={styles.loginToWatchBtn}
+                          style={{ background: '#FFFFFF', color: '#475569', border: '1px solid #CBD5E1' }}
+                          onClick={() => openAuthModal('login')}
+                        >
+                          <User size={18} />
+                          <span>Ya tengo cuenta · Iniciar Sesión</span>
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           ) : lesson.videoUrl ? (

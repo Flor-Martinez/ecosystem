@@ -71,10 +71,21 @@ function CampusContent() {
     return 'free';
   });
 
-  const maxUnlockedModule = membershipTier === 'paid' ? 99 : membershipTier === 'trial' ? 4 : 1;
-
-  // Dedicated Dev Mode Switch: allows viewing recording scripts & unlocking all lessons
+  // Dedicated Dev Mode Switch: allows viewing recording scripts & superadmin-only WIP modules (Extra 2 & 3)
   const [isDevMode, setIsDevMode] = useState<boolean>(true);
+
+  // SuperAdmin dev controls & WIP protection
+  const effectiveDevMode = Boolean(isSuperAdmin && isDevMode);
+  const canAccessWipExtras = effectiveDevMode;
+
+  // VIP unlocks Modules 1-7 + Extra 1 (Module 8). Extra 2 (9) & Extra 3 (10) are STRICTLY Superadmin-only!
+  const maxUnlockedModule = canAccessWipExtras
+    ? 99
+    : membershipTier === 'paid'
+    ? 8
+    : membershipTier === 'trial'
+    ? 4
+    : 1;
 
   // Catalog Explorer Modal state
   const [isCatalogModalOpen, setIsCatalogModalOpen] = useState(false);
@@ -113,10 +124,6 @@ function CampusContent() {
       // ignore
     }
   }, []);
-
-  // SuperAdmin dev controls & WIP protection
-  const effectiveDevMode = Boolean(isSuperAdmin && isDevMode);
-  const canAccessWipExtras = effectiveDevMode;
 
   const handleToggleDevMode = () => {
     if (!isSuperAdmin) return;
@@ -415,6 +422,7 @@ function CampusContent() {
     setCurrentProgram(prog);
     setActiveCelebrationModule(null);
     const firstUncompleted = prog.modules
+      .filter((m) => m.number <= maxUnlockedModule && (canAccessWipExtras || (m.number !== 9 && m.number !== 10)))
       .flatMap((m) => m.lessons)
       .find((l) => !completedLessons.has(l.id));
     const targetLesson = firstUncompleted || prog.modules[0]?.lessons[0];
@@ -494,22 +502,14 @@ function CampusContent() {
       if (!canAccessWipExtras) {
         return;
       }
-      if (membershipTier !== 'paid') {
-        handleNavChangeView('paywall-modulo-8');
-      } else {
-        setSelectedLesson(getActiveLessonForModuleNumber(9));
-        handleNavChangeView('lesson');
-      }
+      setSelectedLesson(getActiveLessonForModuleNumber(9));
+      handleNavChangeView('lesson');
     } else if (targetView === 'modulo-extra-primer-empleo' || targetView === 'modulo-10') {
       if (!canAccessWipExtras) {
         return;
       }
-      if (membershipTier !== 'paid') {
-        handleNavChangeView('paywall-modulo-8');
-      } else {
-        setSelectedLesson(getActiveLessonForModuleNumber(10));
-        handleNavChangeView('lesson');
-      }
+      setSelectedLesson(getActiveLessonForModuleNumber(10));
+      handleNavChangeView('lesson');
     } else if (targetView === 'perfil') {
       if (membershipTier !== 'paid') {
         handleNavChangeView('paywall-perfil');
@@ -532,22 +532,22 @@ function CampusContent() {
       );
       if (!mod) return true;
 
-      // Module 1 is free for everyone; Trial (Acceso Prueba) unlocks Modules 1-4
+      // Extra 2 (Module 9) & Extra 3 (Module 10) are strictly Superadmin-only
+      if ((mod.number === 9 || mod.number === 10) && !canAccessWipExtras) {
+        return false;
+      }
+
+      // Module 1 is free for everyone; Trial (Acceso Prueba) unlocks Modules 1-4; VIP unlocks up to Module 8
       if (mod.number <= maxUnlockedModule) {
         return true;
       }
 
-      // Modules beyond maxUnlockedModule require VIP membership (paid tier)
-      if (membershipTier !== 'paid' || !authUser) {
-        return false;
-      }
-
-      return true;
+      return false;
     },
-    [authUser, effectiveDevMode, currentProgram, membershipTier, maxUnlockedModule]
+    [effectiveDevMode, canAccessWipExtras, currentProgram, maxUnlockedModule]
   );
 
-  // Helper to find the previous available & unlocked lesson (skipping approved tests and locked VIP modules)
+  // Helper to find the previous available & unlocked lesson (skipping approved tests and locked/superadmin-only modules)
   const getPreviousAvailableLesson = useCallback(
     (fromLesson: CampusLesson): CampusLesson | null => {
       const curIdx = allLessons.findIndex((l) => l.id === fromLesson.id);
@@ -555,6 +555,11 @@ function CampusContent() {
 
       for (let i = curIdx - 1; i >= 0; i--) {
         const candidate = allLessons[i]!;
+
+        // 0. Never jump into superadmin-only WIP modules for non-superadmins
+        if ((candidate.moduleNumber === 9 || candidate.moduleNumber === 10) && !canAccessWipExtras) {
+          continue;
+        }
 
         // 1. Skip locked modules beyond allowed range
         if (candidate.moduleNumber > maxUnlockedModule) {
@@ -574,10 +579,10 @@ function CampusContent() {
 
       return null;
     },
-    [allLessons, completedLessons, isLessonUnlocked, maxUnlockedModule]
+    [allLessons, completedLessons, isLessonUnlocked, maxUnlockedModule, canAccessWipExtras]
   );
 
-  // Helper to find the next available lesson (skipping approved tests and locked VIP modules)
+  // Helper to find the next available lesson (skipping approved tests and locked/superadmin-only modules)
   const getNextAvailableLesson = useCallback(
     (
       fromLesson: CampusLesson,
@@ -589,6 +594,11 @@ function CampusContent() {
 
       for (let i = curIdx + 1; i < allLessons.length; i++) {
         const candidate = allLessons[i]!;
+
+        // 0. Never jump into superadmin-only WIP modules for non-superadmins
+        if ((candidate.moduleNumber === 9 || candidate.moduleNumber === 10) && !canAccessWipExtras) {
+          continue;
+        }
 
         // 1. Skip locked modules beyond allowed range
         if (candidate.moduleNumber > maxUnlockedModule) {
@@ -605,7 +615,7 @@ function CampusContent() {
 
       return null;
     },
-    [allLessons, completedLessons, maxUnlockedModule]
+    [allLessons, completedLessons, maxUnlockedModule, canAccessWipExtras]
   );
 
   // Lesson navigation availability

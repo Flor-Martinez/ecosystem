@@ -45,10 +45,16 @@ export function CampusSidebar({
   isDevMode = true,
 }: CampusSidebarProps) {
   const { user, isSuperAdmin, openAuthModal } = useAuth();
-  // VIP & Trial access: VIP unlocks all, Trial (Acceso Prueba) unlocks Modules 1-4, Free unlocks Module 1
+  // Access rule: Free=M1, Trial=M1-4, VIP=M1-8 (Troncal + Extra 1). Extra 2 (9) & Extra 3 (10) are strictly Superadmin-only!
   const isVipUser = Boolean(user && membershipTier === 'paid');
-  const maxUnlockedModule = isVipUser ? 99 : user && membershipTier === 'trial' ? 4 : 1;
   const canAccessWipExtras = Boolean(isSuperAdmin && isDevMode);
+  const maxUnlockedModule = canAccessWipExtras
+    ? 99
+    : isVipUser
+    ? 8
+    : user && membershipTier === 'trial'
+    ? 4
+    : 1;
 
   const isWipExtraModule = (modNumber: number) => {
     return (modNumber === 9 || modNumber === 10) && !canAccessWipExtras;
@@ -103,7 +109,9 @@ export function CampusSidebar({
       m.lessons.some((l) => l.id === lessonId)
     );
     if (!mod) return true;
-    // Modules within allowed range (M1 for free, M1-M4 for Acceso Prueba) are 100% unlocked
+    // Extra 2 (9) & Extra 3 (10) are strictly Superadmin-only
+    if (isWipExtraModule(mod.number)) return false;
+    // Modules within allowed range (M1 for free, M1-M4 for Acceso Prueba, M1-M8 for VIP) are unlocked
     if (mod.number <= maxUnlockedModule) return true;
     // Other modules: strictly locked if not VIP
     if (!isVipUser) return false;

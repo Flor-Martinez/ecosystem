@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   FolderDown,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { allCampusResources, CampusResource, campusPrograms } from '@/data/campus';
 import { getInAppDocumentByIdOrSlug, InAppDocument } from '@/data/inAppDocuments';
 import { InAppDocumentModal } from '@/components/campus/InAppDocumentModal';
@@ -29,18 +30,26 @@ export function CampusResourceVault({
   onLockedClick,
   onBackToDashboard,
 }: CampusResourceVaultProps) {
+  const { isSuperAdmin } = useAuth();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedDoc, setSelectedDoc] = useState<InAppDocument | null>(null);
 
-  const maxUnlockedModule = membershipTier === 'paid' ? 99 : membershipTier === 'trial' ? 4 : 1;
+  // Extra 2 (9) & Extra 3 (10) resources are strictly Superadmin-only
+  const maxUnlockedModule = isSuperAdmin ? 99 : membershipTier === 'paid' ? 8 : membershipTier === 'trial' ? 4 : 1;
 
   const isResourceLocked = (res: CampusResource): boolean => {
-    if (membershipTier === 'paid') return false;
-    return (res.moduleNumber ?? 99) > maxUnlockedModule;
+    const modNum = res.moduleNumber ?? 99;
+    if ((modNum === 9 || modNum === 10) && !isSuperAdmin) return true;
+    if (membershipTier === 'paid' && modNum <= 8) return false;
+    return modNum > maxUnlockedModule;
   };
 
   const filteredResources = useMemo(() => {
     return allCampusResources.filter((res) => {
+      // Hide WIP Extra 2 & Extra 3 resources from non-superadmins (VIP, Trial, Free, guests)
+      if ((res.moduleNumber === 9 || res.moduleNumber === 10) && !isSuperAdmin) {
+        return false;
+      }
       const matchesSearch =
         searchQuery.trim() === '' ||
         res.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -49,7 +58,7 @@ export function CampusResourceVault({
 
       return matchesSearch;
     });
-  }, [searchQuery]);
+  }, [searchQuery, isSuperAdmin]);
 
   const handleOpenDoc = (res: CampusResource) => {
     const doc = getInAppDocumentByIdOrSlug(res.id || res.title);

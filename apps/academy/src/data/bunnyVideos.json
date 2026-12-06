@@ -220,5 +220,29 @@
     "embed_url": "https://iframe.mediadelivery.net/embed/815825/75d3729f-1216-40bc-98c1-0f5779460e7e?autoplay=false&loop=false&muted=false&preload=true&responsive=true",
     "id": "ebl-e1-8",
     "ts_key": "/videos/ebl-e1-8.mp4"
+  },
+  "EBL-E2-1.mp4": {
+    "guid": "9ef80bb8-a15b-45dc-adb1-6d32741c391b",
+    "embed_url": "https://iframe.mediadelivery.net/embed/815825/9ef80bb8-a15b-45dc-adb1-6d32741c391b?autoplay=false&loop=false&muted=false&preload=true&responsive=true",
+    "id": "exp-rem-01",
+    "ts_key": "/videos/ebl-e2-1.mp4"
+  },
+  "EBL-E2-2.mp4": {
+    "guid": "40d6664e-2b37-43b9-afa7-ed8ee45e5890",
+    "embed_url": "https://iframe.mediadelivery.net/embed/815825/40d6664e-2b37-43b9-afa7-ed8ee45e5890?autoplay=false&loop=false&muted=false&preload=true&responsive=true",
+    "id": "exp-rem-02",
+    "ts_key": "/videos/ebl-e2-2.mp4"
+  },
+  "EBL-E2-3.mp4": {
+    "guid": "e5b759a5-f760-4b04-9e23-706e177799fe",
+    "embed_url": "https://iframe.mediadelivery.net/embed/815825/e5b759a5-f760-4b04-9e23-706e177799fe?autoplay=false&loop=false&muted=false&preload=true&responsive=true",
+    "id": "exp-rem-03",
+    "ts_key": "/videos/ebl-e2-3.mp4"
+  },
+  "EBL-E2-4.mp4": {
+    "guid": "9851afe3-760a-47c8-b29a-1392c1fdf3ba",
+    "embed_url": "https://iframe.mediadelivery.net/embed/815825/9851afe3-760a-47c8-b29a-1392c1fdf3ba?autoplay=false&loop=false&muted=false&preload=true&responsive=true",
+    "id": "exp-rem-04",
+    "ts_key": "/videos/ebl-e2-4.mp4"
   }
 }

@@ -44,11 +44,12 @@ export function EblDashboardGrid({
   isDevMode = false,
 }: EblDashboardGridProps) {
   const { user: authUser, isSuperAdmin, openAuthModal } = useAuth();
-  // VIP & Trial access: VIP unlocks all, Trial (Acceso Prueba) unlocks Modules 1-4, Free unlocks Module 1
+  // VIP unlocks Modules 1-8 (Troncal + Extra 1); Trial unlocks M1-4; Free unlocks M1.
+  // Extra 2 (9) & Extra 3 (10) are strictly Superadmin-only!
   const isVipUser = Boolean(authUser && membershipTier === 'paid');
   const isTrialUser = Boolean(authUser && membershipTier === 'trial');
-  const maxUnlockedModule = isVipUser ? 99 : isTrialUser ? 4 : 1;
   const canAccessWipExtras = Boolean(isSuperAdmin && isDevMode);
+  const maxUnlockedModule = canAccessWipExtras ? 99 : isVipUser ? 8 : isTrialUser ? 4 : 1;
 
   const isCardWipDisabled = (card: EblDashboardCard): boolean => {
     return Boolean(card.isWip && !canAccessWipExtras);
@@ -140,12 +141,17 @@ export function EblDashboardGrid({
     if (card.id === 'mod-postulacion' || card.targetView === 'modulo-postulacion' || card.targetView === 'modulo-6') return 6;
     if (card.id === 'mod-entrevistas' || card.targetView === 'modulo-entrevistas' || card.targetView === 'modulo-7') return 7;
     if (card.id === 'mod-casos-especiales' || card.targetView === 'modulo-casos-especiales' || card.targetView === 'modulo-8' || card.targetView === 'modulo-extra-mineria') return 8;
+    if (card.id === 'mod-extra-remoto' || card.targetView === 'modulo-extra-remoto' || card.targetView === 'modulo-9') return 9;
+    if (card.id === 'mod-extra-primer-empleo' || card.targetView === 'modulo-extra-primer-empleo' || card.targetView === 'modulo-10') return 10;
     return null;
   };
 
   // Helper to check if a card is locked
   const isCardLocked = (card: { id: string; type: string; targetView: string }): boolean => {
     const modNum = getCardModuleNumber(card);
+    if ((modNum === 9 || modNum === 10) && !canAccessWipExtras) {
+      return true;
+    }
     if (modNum !== null && modNum <= maxUnlockedModule) {
       return false;
     }
@@ -216,11 +222,11 @@ export function EblDashboardGrid({
       const totalInMod = mod.lessons.length;
       const pct = Math.round((completedInMod / Math.max(1, totalInMod)) * 100);
 
-      let dynamicBadge = 'Pendiente';
+      let dynamicBadge = card.isWip && canAccessWipExtras ? 'Solo Superadmin' : 'Pendiente';
       if (completedInMod === totalInMod && totalInMod > 0) {
         dynamicBadge = 'Completado';
       } else if (completedInMod > 0) {
-        dynamicBadge = 'En curso';
+        dynamicBadge = card.isWip && canAccessWipExtras ? 'Solo Superadmin · En curso' : 'En curso';
       }
 
       return {
@@ -231,7 +237,7 @@ export function EblDashboardGrid({
         badge: dynamicBadge,
       };
     });
-  }, [program, completedLessons]);
+  }, [program, completedLessons, canAccessWipExtras]);
 
   // Calculate overall program progress from dynamic module cards (strictly the 7 troncal modules)
   const allProgramLessons = program ? program.modules.flatMap((m) => m.lessons) : [];
