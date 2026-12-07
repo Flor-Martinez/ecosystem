@@ -3307,7 +3307,9 @@ const expBusquedaLaboralModules: CampusModule[] = [
         type: 'video',
         isExtra: true,
         title: 'Entrevistas remotas y cómo evitar estafas',
-        duration: '9 min',
+        duration: '4:06 min',
+        videoDuration: '4:06 min',
+        videoUrl: 'https://iframe.mediadelivery.net/embed/815825/fc170840-564a-4543-add5-21ab508b7bd8?autoplay=false&loop=false&muted=false&preload=true&responsive=true',
         completed: false,
         description: 'Preparación de videollamadas técnicas y las 6 señales de alerta roja para detectar fraudes laborales.',
         takeaways: [
@@ -3341,7 +3343,9 @@ const expBusquedaLaboralModules: CampusModule[] = [
         type: 'video',
         isExtra: true,
         title: 'Contratos, cobros, impuestos y rutina de trabajo remoto',
-        duration: '10 min',
+        duration: '4:13 min',
+        videoDuration: '4:13 min',
+        videoUrl: 'https://iframe.mediadelivery.net/embed/815825/dfdcbfba-d6e9-4a68-89cb-97a5b36a36c8?autoplay=false&loop=false&muted=false&preload=true&responsive=true',
         completed: false,
         description: 'Lectura de contratos contractor, pasarelas de pago (Wise/Payoneer/Deel), encuadre fiscal y bienestar.',
         takeaways: [
@@ -3375,7 +3379,9 @@ const expBusquedaLaboralModules: CampusModule[] = [
         type: 'video',
         isExtra: true,
         title: 'Tips para destacarte en el trabajo remoto',
-        duration: '8 min',
+        duration: '4:31 min',
+        videoDuration: '4:31 min',
+        videoUrl: 'https://iframe.mediadelivery.net/embed/815825/86ef990a-f705-4a77-8949-755e3dd0cbcf?autoplay=false&loop=false&muted=false&preload=true&responsive=true',
         completed: false,
         description: '10 recomendaciones de alto impacto: superposición horaria, reportes proactivos, pruebas pagas y equilibrio.',
         takeaways: [
