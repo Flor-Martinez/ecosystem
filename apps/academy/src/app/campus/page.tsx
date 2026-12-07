@@ -391,23 +391,36 @@ function CampusContent() {
   const [agendaPrefill, setAgendaPrefill] = useState<CalendarPrefillData | null>(null);
 
   // Helper to switch view from navbar, cards, or buttons (pushing to browser history)
-  const handleNavChangeView = (nextView: string, shouldPushState = true) => {
-    if (nextView === currentView) return;
+  const handleNavChangeView = (
+    nextView: string,
+    shouldPushState = true,
+    explicitLesson?: CampusLesson
+  ) => {
     setActiveCelebrationModule(null);
-    if (nextView === 'lesson') {
-      const accessibleLessons = allLessons.filter((l) => l.moduleNumber <= maxUnlockedModule);
-      // Ensure non-VIP users never land on a locked module lesson when clicking "Aula"
+
+    if (explicitLesson) {
+      setSelectedLesson(explicitLesson);
+    } else if (nextView === 'lesson') {
+      const accessibleLessons = allLessons.filter(
+        (l) =>
+          l.moduleNumber <= maxUnlockedModule &&
+          (canAccessWipExtras || (l.moduleNumber !== 9 && l.moduleNumber !== 10))
+      );
+      // Ensure non-VIP users never land on a locked module lesson when clicking generic "Aula"
       if (selectedLesson.moduleNumber > maxUnlockedModule) {
-        const firstAllowed = accessibleLessons.find((l) => !completedLessons.has(l.id)) || accessibleLessons[0];
+        const firstAllowed =
+          accessibleLessons.find((l) => !completedLessons.has(l.id)) || accessibleLessons[0];
         if (firstAllowed) setSelectedLesson(firstAllowed);
       } else if (completedLessons.has(selectedLesson.id)) {
-        // If current selected lesson is already completed, switch directly to the active uncompleted class!
+        // If current selected lesson is already completed, switch directly to the active uncompleted class
         const firstUncompleted = accessibleLessons.find((l) => !completedLessons.has(l.id));
         if (firstUncompleted) setSelectedLesson(firstUncompleted);
       }
     }
 
-    if (shouldPushState && typeof window !== 'undefined') {
+    if (nextView === currentView && !explicitLesson) return;
+
+    if (shouldPushState && typeof window !== 'undefined' && nextView !== currentView) {
       window.history.pushState({ campusView: nextView }, '', window.location.pathname);
     }
 
@@ -431,7 +444,7 @@ function CampusContent() {
     }
 
     const nextView = prog.type === 'curso' ? 'lesson' : 'dashboard';
-    handleNavChangeView(nextView);
+    handleNavChangeView(nextView, true, nextView === 'lesson' ? targetLesson : undefined);
   };
 
   // Helper to find current active lesson for a module
@@ -443,73 +456,63 @@ function CampusContent() {
     return uncompleted || mod.lessons[0]!;
   };
 
-  // Card click routing from Tablero -> Takes student to the current active class in that module!
+  // Card click routing from Tablero -> Takes student directly to the clicked module's active class!
   const handleSelectViewFromCard = (targetView: string) => {
     setActiveCelebrationModule(null);
     if (targetView === 'modulo-trabajo-ideal' || targetView === 'modulo-1') {
-      setSelectedLesson(getActiveLessonForModuleNumber(1));
-      handleNavChangeView('lesson');
+      handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(1));
     } else if (targetView === 'modulo-fundamentos' || targetView === 'modulo-2') {
       if (maxUnlockedModule < 2) {
         handleNavChangeView('paywall-modulo-2');
       } else {
-        setSelectedLesson(getActiveLessonForModuleNumber(2));
-        handleNavChangeView('lesson');
+        handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(2));
       }
     } else if (targetView === 'modulo-cv' || targetView === 'modulo-3') {
       if (maxUnlockedModule < 3) {
         handleNavChangeView('paywall-modulo-3');
       } else {
-        setSelectedLesson(getActiveLessonForModuleNumber(3));
-        handleNavChangeView('lesson');
+        handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(3));
       }
     } else if (targetView === 'modulo-linkedin' || targetView === 'modulo-4') {
       if (maxUnlockedModule < 4) {
         handleNavChangeView('paywall-modulo-4');
       } else {
-        setSelectedLesson(getActiveLessonForModuleNumber(4));
-        handleNavChangeView('lesson');
+        handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(4));
       }
     } else if (targetView === 'modulo-donde-buscar' || targetView === 'modulo-5') {
       if (maxUnlockedModule < 5) {
         handleNavChangeView('paywall-modulo-5');
       } else {
-        setSelectedLesson(getActiveLessonForModuleNumber(5));
-        handleNavChangeView('lesson');
+        handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(5));
       }
     } else if (targetView === 'modulo-postulacion' || targetView === 'modulo-6') {
       if (maxUnlockedModule < 6) {
         handleNavChangeView('paywall-modulo-6');
       } else {
-        setSelectedLesson(getActiveLessonForModuleNumber(6));
-        handleNavChangeView('lesson');
+        handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(6));
       }
     } else if (targetView === 'modulo-entrevistas' || targetView === 'modulo-7') {
       if (maxUnlockedModule < 7) {
         handleNavChangeView('paywall-modulo-7');
       } else {
-        setSelectedLesson(getActiveLessonForModuleNumber(7));
-        handleNavChangeView('lesson');
+        handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(7));
       }
     } else if (targetView === 'modulo-casos-especiales' || targetView === 'modulo-8' || targetView === 'modulo-extra-mineria') {
-      if (membershipTier !== 'paid') {
+      if (membershipTier !== 'paid' && !canAccessWipExtras) {
         handleNavChangeView('paywall-modulo-8');
       } else {
-        setSelectedLesson(getActiveLessonForModuleNumber(8));
-        handleNavChangeView('lesson');
+        handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(8));
       }
     } else if (targetView === 'modulo-extra-remoto' || targetView === 'modulo-9') {
       if (!canAccessWipExtras) {
         return;
       }
-      setSelectedLesson(getActiveLessonForModuleNumber(9));
-      handleNavChangeView('lesson');
+      handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(9));
     } else if (targetView === 'modulo-extra-primer-empleo' || targetView === 'modulo-10') {
       if (!canAccessWipExtras) {
         return;
       }
-      setSelectedLesson(getActiveLessonForModuleNumber(10));
-      handleNavChangeView('lesson');
+      handleNavChangeView('lesson', true, getActiveLessonForModuleNumber(10));
     } else if (targetView === 'perfil') {
       if (membershipTier !== 'paid') {
         handleNavChangeView('paywall-perfil');
