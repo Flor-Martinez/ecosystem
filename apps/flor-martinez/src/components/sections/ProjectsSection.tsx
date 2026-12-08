@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { GraduationCap, Briefcase, ShoppingBag, Lock, Sparkles, ArrowRight } from 'lucide-react';
+import { GraduationCap, Briefcase, ShoppingBag, Lock, Sparkles, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { Badge } from '@/components/ui/Badge';
 import styles from './ProjectsSection.module.css';
@@ -14,13 +14,13 @@ export function ProjectsSection() {
           <div className={styles.badgeWrap}>
             <Badge variant="primary" size="md">
               <Sparkles size={13} className={styles.badgeIcon} />
-              Proyectos & Desarrollos Futuros
+              Unidades del Ecosistema
             </Badge>
           </div>
           
-          <h2 className={styles.hubTitle}>Proyectos en Desarrollo</h2>
+          <h2 className={styles.hubTitle}>Ecosistema & Proyectos</h2>
           <p className={styles.hubSubtitle}>
-            Iniciativas estratégicas en fase de diseño y producción futura dentro del Ecosistema Flor Martinez:
+            Iniciativas activas y desarrollos en curso dentro del Ecosistema Flor Martinez:
           </p>
         </div>
 
@@ -63,38 +63,42 @@ export function ProjectsSection() {
           </div>
 
           {/* 2. ACADEMIA FLOR MARTINEZ */}
-          <div className={`${styles.hubCard} ${styles.cardDisabled} ${styles.cardAcademia}`}>
+          <div className={`${styles.hubCard} ${styles.cardAcademiaHeroActive}`}>
+            <span className={styles.activeSpotlightRibbon}>PLATAFORMA ACTIVA</span>
+
             <div className={styles.cardTopRow}>
-              <div className={`${styles.cardIconBox} ${styles.iconAcademiaDisabled}`}>
+              <div className={`${styles.cardIconBox} ${styles.iconAcademiaActive}`}>
                 <GraduationCap size={26} />
               </div>
               <div className={styles.cardStatusRow}>
-                <span className={styles.statusDisabled}>
-                  <Lock size={12} />
-                  Próximamente · En Desarrollo
+                <span className={styles.statusLivePill}>
+                  <span className={styles.livePulseGlow} />
+                  Activa · En Vivo
                 </span>
               </div>
             </div>
 
             <div className={styles.cardBody}>
-              <span className={styles.cardBranchLabelDisabled}>PLATAFORMA EDUCATIVA</span>
-              <h3 className={styles.cardBranchTitleDisabled}>Academia Flor Martinez</h3>
-              <p className={styles.cardBranchTaglineDisabled}>
+              <span className={styles.cardBranchLabelActive}>PLATAFORMA EDUCATIVA</span>
+              <h3 className={styles.cardBranchTitleActive}>Academia Flor Martinez</h3>
+              <p className={styles.cardBranchTaglineActive}>
                 Empleabilidad, LinkedIn de Alto Impacto, CV & Entrevistas
               </p>
-              <p className={styles.cardBranchDescDisabled}>
+              <p className={styles.cardBranchDescActive}>
                 Plataforma formativa práctica para optimizar tu perfil profesional, CV y destacar ante reclutadores e industrias exigentes.
               </p>
             </div>
 
             <div className={styles.cardActionArea}>
-              <Link
-                href="/proyecto/academia-flor-martinez"
-                className={`${styles.hubActionBtn} ${styles.btnDisabledState}`}
+              <a
+                href="https://academia.flormartinezok.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${styles.hubActionBtn} ${styles.btnAcademiaHero}`}
               >
-                <span>Ver Ficha & Propuesta</span>
-                <ArrowRight size={14} />
-              </Link>
+                <span>Ir a la Academia</span>
+                <ArrowUpRight size={16} />
+              </a>
             </div>
           </div>
 

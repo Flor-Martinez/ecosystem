@@ -99,8 +99,10 @@ export function AuthWidget() {
               </div>
             </a>
             
-            <Link
-              href="/cursos"
+            <a
+              href="https://academia.flormartinezok.com"
+              target="_blank"
+              rel="noopener noreferrer"
               className={styles.menuItem}
               onClick={() => setDropdownOpen(false)}
             >
@@ -111,7 +113,7 @@ export function AuthWidget() {
                 <strong>Academia Flor Martinez</strong>
                 <span>Mis cursos & certificados</span>
               </div>
-            </Link>
+            </a>
 
             <a
               href="http://localhost:3000/proyecto/tienda-flor-martinez"

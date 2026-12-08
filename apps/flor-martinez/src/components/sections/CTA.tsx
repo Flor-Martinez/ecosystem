@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { ArrowRight, GraduationCap, Mail } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
@@ -34,13 +33,15 @@ export function CTA() {
               Contactar a Flor
             </Button>
 
-            <Link
-              href="/proyecto/academia-flor-martinez"
+            <a
+              href="https://academia.flormartinezok.com"
+              target="_blank"
+              rel="noopener noreferrer"
               className={styles.secondaryCta}
             >
               <GraduationCap size={18} />
-              <span>Ver Ficha de la Academia</span>
-            </Link>
+              <span>Ir a la Academia</span>
+            </a>
           </div>
         </div>
       </Container>

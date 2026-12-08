@@ -74,7 +74,9 @@ export function Footer() {
                 <ArrowUpRight size={13} />
               </a>
               <a
-                href="https://flormartinez.com/proyecto/academia-flor-martinez"
+                href="https://academia.flormartinezok.com"
+                target="_blank"
+                rel="noopener noreferrer"
                 className={styles.ecosystemItem}
               >
                 <span>Academia Flor Martinez</span>

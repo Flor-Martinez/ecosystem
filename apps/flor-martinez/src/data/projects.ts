@@ -23,8 +23,8 @@ export const projectsData: Project[] = [
       'Integración con plataformas digitales de mentoría',
     ],
     featured: true,
-    linkText: 'Próximamente disponible',
-    linkUrl: '/proyecto/academia-flor-martinez',
+    linkText: 'Ir a la Academia',
+    linkUrl: 'https://academia.flormartinezok.com',
     imageAlt: 'Academia Flor Martinez - Plataforma Educativa',
   },
   {

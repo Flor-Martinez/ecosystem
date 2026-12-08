@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { Mail, Send, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { LinkedinIcon, InstagramIcon } from '@/components/ui/Icons';
 import { Container } from '@/components/ui/Container';
@@ -115,15 +114,17 @@ export function ContactSection() {
             <div className={styles.advisoryBox}>
               <h4 className={styles.advisoryTitle}>¿Buscás formación o cursos de empleabilidad?</h4>
               <p className={styles.advisoryText}>
-                Si tu interés está centrado en optimizar tu CV, potenciar tu perfil de LinkedIn o preparar entrevistas, podés conocer la propuesta de la plataforma educativa.
+                Si tu interés está centrado en optimizar tu CV, potenciar tu perfil de LinkedIn o preparar entrevistas, ingresá directamente a nuestra plataforma educativa.
               </p>
-              <Link
-                href="/proyecto/academia-flor-martinez"
+              <a
+                href="https://academia.flormartinezok.com"
+                target="_blank"
+                rel="noopener noreferrer"
                 className={styles.advisoryLink}
               >
-                <span>Ver propuesta de la Academia Flor Martinez</span>
+                <span>Ir a la Academia Flor Martinez</span>
                 <ArrowUpRight size={15} />
-              </Link>
+              </a>
             </div>
           </div>
 

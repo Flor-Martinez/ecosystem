@@ -69,10 +69,10 @@ const ecosystemBranches: EcosystemBranchInfo[] = [
     name: 'Academia',
     fullName: 'Academia Flor Martinez',
     tagline: 'Plataforma de Formación, Empleabilidad & Crecimiento',
-    status: 'coming_soon',
-    badge: 'Próximamente',
-    href: '/proyecto/academia-flor-martinez',
-    external: false,
+    status: 'active',
+    badge: 'Activa',
+    href: 'https://academia.flormartinezok.com',
+    external: true,
     color: '#58387D',
     accentBg: '#F4EFFF',
     borderColor: '#D8B4FE',
@@ -85,7 +85,7 @@ const ecosystemBranches: EcosystemBranchInfo[] = [
       'Mentoría aplicada de proyección y transición de carrera',
     ],
     audience: 'Estudiantes, graduados y profesionales en búsqueda de nuevas oportunidades.',
-    ctaText: 'Ver detalles & desarrollo',
+    ctaText: 'Ir a la Academia',
   },
   {
     id: 'tienda',
@@ -250,7 +250,9 @@ export function Navbar() {
                 const isActive = branch.status === 'active';
                 const isHovered = activeHoverId === branch.id;
 
-                const branchColorClass = styles.btnComingEcosystem;
+                const branchColorClass = isActive
+                  ? styles.btnActiveEcosystem
+                  : styles.btnComingEcosystem;
 
                 return (
                   <div

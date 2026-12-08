@@ -77,13 +77,19 @@ export function Footer() {
             <h3 className={styles.colTitle}>Ecosistema Flor Martinez</h3>
             <ul className={styles.linkList}>
               <li>
-                <span className={`${styles.link} ${styles.linkWithBadge}`}>
+                <a
+                  href="https://academia.flormartinezok.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${styles.link} ${styles.linkWithBadge}`}
+                >
                   <span className={styles.linkWithIcon}>
-                    <GraduationCap size={15} style={{ color: '#94A3B8' }} />
+                    <GraduationCap size={15} style={{ color: '#D8B4FE' }} />
                     <span>Academia</span>
                   </span>
-                  <span className={styles.comingTag}>Próximamente</span>
-                </span>
+                  <span className={styles.activeTag}>Activa</span>
+                  <ArrowUpRight size={13} />
+                </a>
               </li>
               <li>
                 <Link href="/#ecosistema" className={styles.link}>
